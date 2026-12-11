@@ -1,7 +1,9 @@
-# Power Outage Data Sources — Comprehensive Catalog
+# Power Outage Data Sources
 
-See **COMPREHENSIVE_WORLD_CATALOG.md** for the full worldwide list with spatial status and placeholders.
+**Comprehensive worldwide catalog** with expanded regional details.
 
-Detailed schemas and endpoints for high-quality spatial sources are in `catalogs/` and `schemas/`.
+Primary file: **COMPREHENSIVE_WORLD_CATALOG.md**
 
-powercut.io has been removed.
+Includes spatial sources with endpoints and placeholders with status comments for others.
+
+See `catalogs/` and `schemas/` for deep details on high-quality spatial feeds.

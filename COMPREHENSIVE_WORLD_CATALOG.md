@@ -1,84 +1,90 @@
 # Comprehensive Worldwide Power Outage Data Sources Catalog
 
-**Status as of December 11, 2026.** Spatial details where available. Placeholders with status comments for others.
+**Expanded regional details — December 11, 2026.**
 
 ## Legend
-- **Spatial**: Native geometry available (Point / Polygon / GeoJSON / ArcGIS)
-- **Map**: Interactive map only (no open API or limited)
-- **Restricted**: API exists but access limited (retailers, login, etc.)
-- **Placeholder**: No public outage feed identified
+- **Spatial**: Native geometry (Point / Polygon / GeoJSON / ArcGIS)
+- **Map**: Interactive map only
+- **Restricted**: Limited access API
+- **Placeholder**: No public feed confirmed
 
 ## Europe
+
 ### United Kingdom
-- **UK Power Networks**: Spatial — OpenDataSoft Point (geopoint). CC BY 4.0. Endpoint available.
+- **UK Power Networks**: Spatial — OpenDataSoft Point. Endpoint: ukpowernetworks.opendatasoft.com/.../ukpn-live-faults. CC BY 4.0. ~15 min.
 - **SSEN**: Spatial — Power Track Point. CC BY 4.0.
-- **NGED, NPG, ENWL, SPEN, NIE**: Map / partial OpenDataSoft. See individual notes.
+- **National Grid Electricity Distribution (NGED)**: Map + partial open data.
+- **Northern Powergrid, Electricity North West, SP Energy Networks, NIE Networks**: Map or partial OpenDataSoft. Placeholders for full spatial.
 
 ### Netherlands
-- **Liander**: Spatial — ArcGIS MultiPolygon. Public.
-- **Enexis, Stedin**: Map / partial. Liander is the strongest.
+- **Liander**: Spatial — ArcGIS MultiPolygon. Public FeatureServer. Best polygon source.
+- **Enexis**: Map / restricted API.
+- **Stedin**: Map.
 
 ### Ireland
-- **ESB Networks**: Spatial — ArcGIS Point. Public.
+- **ESB Networks**: Spatial — ArcGIS Point FeatureServer. Public.
 
 ### France
-- **Enedis**: Map (street/address). Strong open asset data (ArcGIS Lines/Points). No public live outage geometry API. Placeholder for live outages.
+- **Enedis**: Map (address/street based). Strong open asset data (lines, poles). No public live outage geometry. Placeholder for outages.
 
 ### Germany
-- Multiple regional DSOs: Map only. No national open spatial feed. Placeholder.
+- Many regional DSOs (e.g. Stromnetz Berlin, SWM): Map only. No national open spatial. Placeholder.
 
 ### Spain
-- **e-distribución**: Restricted API (retailers). Map only for public. Placeholder.
+- **e-distribución**: Restricted retailer API. Public map. Placeholder.
+- Others (Iberdrola i-DE, etc.): Map.
 
 ### Italy
-- **e-distribuzione**: Map only. Placeholder.
+- **e-distribuzione**: Map. Placeholder.
+- Regional (Areti, Edyna): Map.
 
 ### Poland
-- **Monitor OSD**: Spatial — Point API (aggregates Tauron, Energa, PGE, etc.).
+- **Monitor OSD**: Spatial — Point API aggregating Tauron, Energa, PGE, etc. Public.
 
-### Others (Nordics, Baltics, Central Europe)
-- Most: Map only. Placeholders. Some asset data available.
+### Nordics & Baltics
+- Finland (Caruna, Elenia): Map.
+- Norway (Elvia, Glitre): Map.
+- Sweden (Vattenfall, Ellevio): Map.
+- Estonia, Latvia, Lithuania: Map. Placeholders.
+
+### Other Europe
+- Portugal (E-REDES): OpenDataSoft for historical indicators. Map for live.
+- Austria, Switzerland, Greece, Romania, etc.: Map or placeholders.
 
 ## Asia-Pacific
+
 ### Australia
-- **Energex / Ergon**: Spatial — GeoJSON GeometryCollection (Point + Polygon).
-- **Western Power, Powercor, Endeavour, Ausgrid**: Spatial — ArcGIS FeatureServers.
+- **Energex / Ergon**: Spatial — Static GeoJSON (Point + Polygon).
+- **Western Power**: Spatial — ArcGIS Polygon.
+- **Powercor / CitiPower**: Spatial — ArcGIS Point.
+- **Endeavour, Ausgrid, others**: ArcGIS or Map. Strong overall coverage.
 
 ### New Zealand
-- **Powerco, Electra, Top Energy**: Spatial — ArcGIS Polygon / Point.
+- **Powerco, Electra, Top Energy, Orion**: Spatial — ArcGIS Polygon/Point.
 
 ### Japan
-- Regional T&D (TEPCO, Kansai, etc.): Map only. Placeholder.
+- Regional T&D companies (TEPCO, Kansai, Kyushu, etc.): Map only. Placeholders.
 
 ### South Korea
 - **KEPCO**: Map. Placeholder.
 
 ### Taiwan
-- **Taipower**: Event-driven KML (disasters). Open license. Placeholder for continuous.
+- **Taipower**: Event-driven KML (disasters). Open license. Placeholder for continuous live.
 
-### China
-- **SGCC**: Limited public. Placeholder.
+### China, India, Indonesia, Philippines, etc.
+- SGCC, PLN, various DISCOMs: Map or limited. Placeholders.
 
-### India
-- Multiple state DISCOMs: Map or none. Placeholder.
+## Americas (non-US/Canada)
+- **Brazil** (Enel, CEMIG): Map. Placeholders.
+- **Mexico** (CFE): Map. Placeholder.
+- **Argentina** (Edenor, Edesur): Map. Placeholders.
+- **Chile**: Map. Placeholder.
 
-### Indonesia
-- **PLN**: Map. Placeholder.
-
-## Americas (outside US/Canada)
-### Brazil
-- **Enel, CEMIG**: Map. Placeholder.
-
-### Mexico
-- **CFE**: Map. Placeholder.
-
-### Argentina
-- **Edenor, Edesur**: Map. Placeholder.
-
-## Africa / Middle East
-- Most: Map or none. Placeholders (e.g. City of Cape Town has some data).
+## Africa & Middle East
+- **South Africa** (Eskom, Cape Town): Map / limited. Placeholders.
+- **Saudi Arabia** (SEC): Limited. Placeholder.
 
 ## Notes
-This is a living catalog. Detailed schemas and endpoints for spatial sources are in `catalogs/` and `schemas/`. Placeholders will be updated as new open feeds are discovered.
+Detailed schemas and query examples for all Spatial sources are in `catalogs/` and `schemas/`. This catalog will be expanded country-by-country as more research is added.
 
-Full country-by-country expansion ongoing.
+US and Canada excluded (parallel system).
