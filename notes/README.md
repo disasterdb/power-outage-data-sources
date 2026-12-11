@@ -1,6 +1,5 @@
 # Research Notes
 
-- powercut_io_deep_dive_additions.md
-- top_10_utilities_outside_north_america_audit.md
+powercut.io aggregator has been removed from the catalog.
 
-These support the main catalogs.
+Remaining notes focus on independent sources and top-10 utilities audit.
