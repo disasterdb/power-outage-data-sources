@@ -1,20 +1,38 @@
-# Power Outage Data Sources
+# Power Outage Data Sources — Spatial-First Catalog
 
-Spatial-first catalog of global power outage data sources by country, utility, and region.
+**Comprehensive handoff document** with concrete API endpoints, schemas, geometry types, field lists, and query examples.
 
-**Focus**: Native geometry (Point, Polygon, MultiPolygon, GeoJSON, ArcGIS FeatureServer) for easy extraction.
+## Top Spatial Sources (ready for extraction)
 
-## Highest Priority Spatial Sources
-1. **Australia** — Energex/Ergon GeoJSON (GeometryCollection: Point+Polygon), Western Power / Powercor / Endeavour ArcGIS
-2. **Netherlands** — Liander ArcGIS FeatureServer (MultiPolygon, public, rich fields)
-3. **United Kingdom** — UK Power Networks OpenDataSoft (geopoint Points, CC BY) + **SSEN Power Track** (Points, CC BY)
-4. **Ireland** — ESB Networks ArcGIS FeatureServer (Points)
-5. **Poland** — Monitor OSD API (Points)
-6. **New Zealand** — Powerco / Top Energy / Electra ArcGIS (Polygons)
-7. **powercut.io** — Multi-country aggregator `/api/now.json` (Points, ~50 operators)
+### 1. UK Power Networks — Live Faults
+- **Endpoint**: `https://ukpowernetworks.opendatasoft.com/api/explore/v2.1/catalog/datasets/ukpn-live-faults/records`
+- **Geometry**: Point (`geopoint`: {lon, lat})
+- **License**: CC BY 4.0
+- **Refresh**: ~15 min
+- **Key fields**: incidentreference, powercuttype, nocustomeraffected, postcodesaffected, estimatedrestorationdate, geopoint, statusid, operatingzone
 
-See MASTER_spatial_power_outage_overview.md for full ranking and schema notes.
+### 2. Liander (Netherlands) — ArcGIS FeatureServer
+- **Endpoint**: `https://services1.arcgis.com/v6W5HAVrpgSg3vts/ArcGIS/rest/services/IStoringen_Productie_V7/FeatureServer/0/query?where=1=1&outFields=*&f=geojson&outSR=4326`
+- **Geometry**: MultiPolygon / Polygon
+- **Access**: Public, no auth
+- **Key fields**: STORING_NUMMER, STORING_STATUS, STORING_GETROFFEN_KLANTEN, STORING_GETROFFEN_POSTCODES, STORING_OORZAAK, STORING_COMPONENT, dates
 
-Individual country catalogs under `catalogs/`.
+### 3. ESB Networks (Ireland)
+- **Endpoint**: `https://services2.arcgis.com/WRtfelnPg3R7bCEW/ArcGIS/rest/services/ESB_Outages/FeatureServer/0/query?where=1=1&outFields=*&f=geojson&outSR=4326`
+- **Geometry**: Point
+- **Key fields**: Fault_line, Customers, Restore, Status
 
-**US & Canada** excluded (covered on parallel system).
+### 4. SSEN Power Track (UK)
+- Public near-real-time JSON with lat/lon, postcodes, ETR
+- License: CC BY 4.0
+
+### 5. powercut.io Aggregator
+- **Endpoint**: `https://powercut.io/api/now.json`
+- **Geometry**: Point (lat/lon)
+- Aggregates ~50 operators. Fields: id, source, country, operator, kind, lat, lon, area, customers, start, etr, cause
+
+### 6. Australian sources
+- Energex/Ergon static GeoJSON (GeometryCollection: Point + Polygon)
+- Western Power, Powercor, Endeavour ArcGIS FeatureServers
+
+See detailed files in `catalogs/` and `notes/` for full field lists, samples, and query parameters.
