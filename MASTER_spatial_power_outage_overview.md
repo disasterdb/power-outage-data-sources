@@ -1,31 +1,24 @@
 # Master Spatial-First Power Outage Sources Overview
 
-**Date**: December 11, 2026  
-**Purpose**: High-level spatial summary of all researched countries for GitHub hand-off and cross-team audit.  
-**Focus**: Low-hanging fruit for extraction (native geometry or easily joinable). Schemas and geometries noted where examined.  
-**US & Canada**: Excluded (already covered on parallel system).
+**Updated**: December 11, 2026
 
-## High-Level Spatial Ranking (Low-Hanging Fruit First)
+## Top Spatial Ranking (Low-Hanging Fruit)
 
-| Rank | Country / Source | Best Spatial Sources | Geometry | Machine-Readable? | Priority |
-|------|------------------|----------------------|----------|-------------------|----------|
-| 1 | Australia | Energex/Ergon GeoJSON, ArcGIS (Western Power, Powercor, Endeavour) | Point + Polygon / GeometryCollection | Yes | ★★★★★ |
-| 2 | Netherlands | Liander ArcGIS FeatureServer, national energieonderbrekingen.nl | Polygon / MultiPolygon / Point | Yes (Liander public) | ★★★★★ |
-| 3 | United Kingdom | UK Power Networks Live Faults (OpenDataSoft) | Points (geopoint) | Yes (API) | ★★★★★ |
-| 4 | Ireland | ESB Networks ArcGIS FeatureServer | Point | Yes | ★★★★☆ |
-| 5 | New Zealand | Powerco ArcGIS, Top Energy FeatureServer | Polygon | Yes | ★★★★☆ |
-| 6 | Poland | Monitor OSD / PGE APIs | Point | Yes | ★★★★☆ |
-| 7 | powercut.io | Multi-country /api/now.json | Point (lat/lon) | Yes | ★★★★☆ |
-| ... | (others) | See individual catalogs | Mixed | Partial | Lower |
+| Rank | Source | Geometry | Access | Notes |
+|------|--------|----------|--------|-------|
+| 1 | Australia (Energex, Western Power, Powercor) | Point + Polygon | Public | GeoJSON + FeatureServers |
+| 2 | Liander (Netherlands) | MultiPolygon | Public | ArcGIS, rich fields |
+| 3 | UKPN OpenDataSoft | Point (geopoint) | Public, CC BY | ~15 min |
+| 4 | SSEN Power Track | Point | Public, CC BY | Near real-time |
+| 5 | ESB Ireland | Point | Public | FeatureServer |
+| 6 | Poland Monitor OSD | Point | Public | Multi-DSO |
+| 7 | powercut.io | Point | Public | Aggregator, ~50 operators |
+| 8 | NZ Powerco / Electra | Polygon | Public | ArcGIS |
 
-## Key Spatial Sources (probed)
-- **Liander (NL)**: Public ArcGIS, Polygon/MultiPolygon, GeoJSON support, rich fields (STORING_NUMMER, status, customers, postcodes, cause, dates).
-- **UKPN**: OpenDataSoft, Point geopoints, CC BY, ~15min.
-- **ESB (Ireland)**: Public FeatureServer, Point.
-- **Energex/Ergon**: Static GeoJSON GeometryCollection (Point + Polygon).
-- **Western Power / Powercor**: ArcGIS Polygons/Points.
-- **Powerco / Top Energy (NZ)**: ArcGIS Polygons.
+## powercut.io Notes
+Legitimate non-profit aggregator. Polls public feeds. Best single Point source for many European DSOs that lack independent open spatial APIs. See powercut_io_deep_dive_additions.md.
 
-Individual country markdown files contain full endpoint lists, schemas, and notes.
+## Top-10 Utilities Audit
+Largest by customers (SGCC, PLN, Enel, etc.) generally have weakest open spatial feeds. Strongest open geometry is in mid-sized European and Australian operators.
 
-Compiled for DisasterDB / FireMap.live research.
+Full individual catalogs and schema samples available in this repo.
