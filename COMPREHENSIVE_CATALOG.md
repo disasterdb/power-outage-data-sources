@@ -3,63 +3,76 @@
 **DisasterDB / FireMap.live**  
 **Last updated**: December 11, 2026
 
-This is a comprehensive list of power outage data sources by country and utility. Spatial feeds are detailed where available. Non-spatial or limited sources include status notes/placeholders.
+Comprehensive list by region/country. Spatial details where available; status notes/placeholders otherwise.
 
 ## Europe
 
 ### United Kingdom
-- **UK Power Networks**: Spatial Point (OpenDataSoft, CC BY). Endpoint available.
-- **SSEN**: Spatial Point (Power Track API, CC BY).
-- **NGED, NPG, ENWL, SPEN, NIE**: Interactive maps / postcode feeds. Status: Covered via national aggregators or interactive portals. No independent open FeatureServer confirmed.
+- **UK Power Networks (UKPN)**: Spatial Point via OpenDataSoft. Endpoint: `https://ukpowernetworks.opendatasoft.com/api/explore/v2.1/catalog/datasets/ukpn-live-faults/records`. Fields: incidentreference, powercuttype, nocustomeraffected, geopoint, estimatedrestorationdate, postcodesaffected. CC BY 4.0. ~15 min.
+- **SSEN**: Spatial Point via Power Track API. Public, CC BY 4.0. Lat/lon, ETR, postcodes.
+- **NGED, NPG, ENWL, SPEN**: Interactive maps / postcode lists. Status: No independent open FeatureServer confirmed. Often covered by national views.
+- **NIE Networks (Northern Ireland)**: Interactive map. Status: Placeholder.
 
 ### Netherlands
-- **Liander**: Spatial MultiPolygon (ArcGIS FeatureServer). Strong.
-- **Enexis, Stedin**: Interactive maps. Status: Partial public data; primarily map-based.
+- **Liander**: Spatial MultiPolygon via ArcGIS FeatureServer. Strong area coverage. Fields: STORING_NUMMER, STORING_STATUS, customers, postcodes, cause, timestamps.
+- **Enexis**: Interactive map + some API. Status: Partial; primarily map-based.
+- **Stedin**: Interactive map. Status: Placeholder for deeper probe.
 
 ### Ireland
-- **ESB Networks**: Spatial Point (ArcGIS FeatureServer).
+- **ESB Networks**: Spatial Point via ArcGIS FeatureServer. Endpoint available. Fields: Fault_line, Customers, Restore (epoch), Status.
 
 ### Poland
-- **Monitor OSD**: Spatial Point/MultiPoint aggregator covering PGE, TAURON, ENERGA, ENEA, Stoen.
+- **Monitor OSD**: Spatial Point/MultiPoint national aggregator. Endpoints: /api/v1/map and /api/v1/events. Covers PGE, TAURON, ENERGA, ENEA, Stoen.
 
 ### Germany
-- **Multiple local DSOs (E.ON, SWM, Stromnetz Berlin, etc.)**: Interactive maps. Status: Fragmented. No major national open spatial API. Placeholders for individual operators.
+- **Stromnetz Berlin, SWM (München), e-netz, many local DSOs**: Interactive maps. Status: Highly fragmented. No major national open spatial API. Placeholders for individual operators.
+- **E.ON**: Interactive / restricted. Status: Placeholder.
 
 ### France
-- **Enedis**: Interactive map + address lists. Status: No public open spatial outage API. Asset data available on open portals. Community geocoding projects exist.
+- **Enedis**: Interactive map + address/street lists. Status: No public open spatial outage FeatureServer. Asset data (lines, posts) available on open portals. Community projects geocode to OSM.
 
 ### Spain
-- **e-distribución, Iberdrola/i-DE, others**: Interactive maps. Status: APIs restricted to retailers. Public map only.
+- **e-distribución (Endesa)**: Interactive map. APIs restricted to retailers. Status: Placeholder.
+- **i-DE (Iberdrola)**: Interactive map. Status: Placeholder.
+- **Others (Viesgo, etc.)**: Similar. Status: Map-based.
 
 ### Italy
-- **e-distribuzione (Enel), Areti, others**: Interactive maps. Status: No public open spatial API confirmed.
+- **e-distribuzione (Enel)**: Interactive map. Status: No public open spatial API confirmed.
+- **Areti, Edyna, others**: Interactive. Status: Placeholders.
 
-### Nordics (Finland, Sweden, Norway, Denmark, Baltics)
-- **Caruna, Elenia (FI); Vattenfall, Ellevio (SE); Elvia, Glitre (NO); etc.**: Interactive maps. Status: Strong maps, limited open APIs. Placeholders.
+### Nordics
+- **Finland (Caruna, Elenia, ~15 regional DSOs)**: Interactive outage maps (near real-time). Status: Strong maps, limited open APIs. Placeholders.
+- **Sweden (Vattenfall, Ellevio, others)**: Interactive maps. Status: Placeholders.
+- **Norway (Elvia, Glitre, Lede)**: Interactive maps. Status: Placeholders.
+- **Denmark, Baltics (Elektrilevi, ESO, Sadales)**: Interactive or limited. Status: Placeholders.
 
-### Others (Portugal E-REDES, Austria, Switzerland, Greece HEDNO, Romania, etc.)
-- Status: Primarily interactive maps or limited open data (historical/scheduled). Placeholders with notes.
+### Other Europe
+- **Portugal (E-REDES)**: OpenDataSoft for scheduled interruptions (tabular). Status: Limited spatial for live.
+- **Austria, Switzerland, Greece (HEDNO), Romania, etc.**: Interactive maps. Status: Placeholders.
 
 ## Asia-Pacific
 
 ### Australia
-- **Energex/Ergon**: Spatial GeoJSON (Point + Polygon).
-- **Western Power, Powercor/CitiPower, Ausgrid, Endeavour, others**: Spatial ArcGIS FeatureServers (Point/Polygon).
+- **Energex / Ergon (Energy Queensland)**: Spatial GeoJSON (Point + Polygon). Endpoint available. Rich fields (customers, reason, status, streets).
+- **Western Power**: Spatial Polygon via ArcGIS FeatureServer.
+- **Powercor / CitiPower / United Energy**: Spatial ArcGIS (Point/Polygon).
+- **Ausgrid, Endeavour, Essential Energy, others**: Spatial or map-based. Status: Good coverage for major networks.
 
 ### New Zealand
-- **Powerco, Electra, Orion, Wellington Electricity, etc.**: Spatial ArcGIS (Point/Polygon) for several. Status: Good coverage for major EDBs.
+- **Powerco**: Spatial ArcGIS (Point/Polygon).
+- **Electra, Orion, Wellington Electricity, WEL Networks**: Spatial ArcGIS for several. Status: Strong for major EDBs.
 
 ### Japan
-- **Regional T&D (TEPCO, Kansai, Kyushu, etc.)**: Interactive maps. Status: Limited open spatial outage feeds.
+- **TEPCO, Kansai, Kyushu, Tohoku, Hokkaido, etc.**: Interactive maps. Status: Limited open spatial outage feeds. Placeholders.
 
 ### South Korea
 - **KEPCO**: Interactive maps. Status: Placeholder.
 
 ### Taiwan
-- **Taipower**: KML during disasters (open license). Status: Event-driven spatial.
+- **Taipower**: KML during disasters (Open Government Data License). Status: Event-driven spatial.
 
 ### China
-- **SGCC**: Internal systems. Status: No public open spatial outage API.
+- **SGCC**: Internal systems. Status: No public open spatial outage API. Placeholder.
 
 ### India, Indonesia (PLN), Philippines, etc.
 - Status: Primarily interactive maps or limited public data. Placeholders.
@@ -67,13 +80,13 @@ This is a comprehensive list of power outage data sources by country and utility
 ## Americas (Outside US/Canada)
 
 ### Brazil
-- **Enel, CEMIG, others**: Interactive maps. Status: Limited open spatial.
+- **Enel (São Paulo, Rio, Ceará), CEMIG**: Interactive maps. Status: Limited open spatial. Placeholders.
 
 ### Mexico
 - **CFE**: Interactive maps. Status: Placeholder.
 
 ### Argentina
-- **Edenor, Edesur**: Interactive maps. Status: Placeholder.
+- **Edenor, Edesur**: Interactive maps. Status: Placeholders.
 
 ### Chile, Colombia, etc.
 - Status: Placeholders for major utilities.
@@ -81,7 +94,7 @@ This is a comprehensive list of power outage data sources by country and utility
 ## Africa
 
 ### South Africa
-- **Eskom, City of Cape Town**: Interactive maps / limited feeds. Status: Placeholder.
+- **Eskom, City of Cape Town**: Interactive maps / limited feeds. Status: Placeholders.
 
 ### Others
 - Status: Limited public data. Placeholders.
@@ -92,10 +105,10 @@ This is a comprehensive list of power outage data sources by country and utility
 - Status: Internal systems or interactive. Placeholders.
 
 ## Notes
-- This catalog covers all major researched sources.
-- Spatial details are in individual catalogs/ where available.
+- Spatial details expanded for high-value regions (UK, NL, IE, AU, NZ, PL).
 - Placeholders indicate interactive maps, restricted APIs, or no open spatial feed confirmed.
-- US and Canada excluded (parallel system).
-- Expandable by country as new sources are identified.
+- Individual detailed catalogs available in `catalogs/` for top sources.
+- US and Canada excluded.
+- Expandable as new sources are identified.
 
 **Comprehensive handoff ready.**
