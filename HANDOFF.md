@@ -17,8 +17,7 @@ This is the consolidated handoff document. All high-value public spatial outage 
 | 5 | Liander (Netherlands) | MultiPolygon | Public ArcGIS | True area polygons |
 | 6 | ESB Networks (Ireland) | Point | Public ArcGIS | Clean Point feed |
 | 7 | Monitor OSD Polska | Point / MultiPoint | Public JSON API | Multi-DSO aggregator |
-| 8 | powercut.io | Point | Public JSON | Multi-country aggregator |
-| 9 | Powerco / Electra (New Zealand) | Point | Public ArcGIS | NZ coverage |
+| 8 | Powerco / Electra (New Zealand) | Point | Public ArcGIS | NZ coverage |
 
 ---
 
@@ -142,39 +141,7 @@ This is the consolidated handoff document. All high-value public spatial outage 
 
 ---
 
-## 8. powercut.io Aggregator
-
-**Endpoint**: `https://powercut.io/api/now.json`  
-**Geometry**: Point (`lat`, `lon`)  
-**Access**: Public, no authentication  
-**Refresh**: ~10 min  
-
-**Schema**:
-- `id`, `source`, `country`, `operator`
-- `kind` (unplanned / planned)
-- `lat`, `lon`
-- `area`, `place`, `customers`
-- `start`, `etr`, `cause`
-
-**Sample**:
-```json
-{
-  "id": "gb-ukpn:INCD-25407-I",
-  "source": "gb-ukpn",
-  "country": "GB",
-  "operator": "UK Power Networks",
-  "kind": "unplanned",
-  "lat": 51.55771,
-  "lon": 0.44267,
-  "customers": 4,
-  "start": "2026-12-11T17:18:00.000Z",
-  "etr": "2026-12-12T04:00:00.000Z"
-}
-```
-
----
-
-## 9. New Zealand — Powerco & Electra
+## 8. New Zealand — Powerco & Electra
 
 **Powerco**: ArcGIS FeatureServer — Point (centroids)  
 **Fields**: distributor_event_number, feeder, interruption_reason, planned_outage, start/restore dates, town/suburb, crew_status  
@@ -189,7 +156,6 @@ Spatial reference: EPSG:2193
 
 - All endpoints listed above were probed during research.
 - US and Canada are excluded (covered on a parallel system).
-- powercut.io aggregates many additional European and international operators into a single Point feed.
 - Verify live status and licensing before production use.
 - Individual country catalogs and schema samples are available in the `catalogs/` and `notes/` folders.
 
