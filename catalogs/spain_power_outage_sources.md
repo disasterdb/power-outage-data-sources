@@ -1,8 +1,8 @@
 # Spain Power Outage Sources
 
 **Last updated:** 2026-12-13  
-**Status:** No national open spatial API or public GeoJSON / ArcGIS FeatureServer for distribution-level outages. Coverage requires scraping public interactive maps and operator pages.  
-**Note:** powercut.io is **not** used. We replace it with direct sources.
+**Status:** Clean public official spatial feeds confirmed for e-distribución (Endesa) and E-Redes. Direct ETL possible. powercut.io fully excluded.  
+**Note:** Always poll official public endpoints every cycle. No aggregators.
 
 Spain has ~300 electricity distributors. The five largest cover the vast majority of supply points:
 
@@ -14,59 +14,105 @@ Spain has ~300 electricity distributors. The five largest cover the vast majorit
 
 Smaller local distributors exist but rarely publish public spatial outage data.
 
-## Primary Scrapable Sources (Operator Maps)
+## Primary Official Spatial Sources (Direct ETL)
+
+### e-distribución (Endesa) — Public ArcGIS FeatureServer
+- **Endpoint:** `https://dpa-portalgis.enel.com/server/rest/services/Hosted/ESP_Prod_power_cut_View/FeatureServer/0`
+- **Query example (GeoJSON):** `https://dpa-portalgis.enel.com/server/rest/services/Hosted/ESP_Prod_power_cut_View/FeatureServer/0/query?where=1%3D1&outFields=*&returnGeometry=true&f=geojson`
+- **Geometry:** Point (approximate locations over affected areas)
+- **Key fields:**
+  - `service_des_es`: `"Avería MT"` (Medium Voltage) or `"Avería BT"` (Low Voltage)
+  - `service_type`: `"GM"` (MT) or `"GB"` (BT)
+  - `service_des_en`: `"Unplanned Outage MT"` / `"Unplanned Outage BT"`
+  - `affected_client`, `municipality`, `interruption_date`, `reposition_date`, `des_cause_es`/`en`/`ca`, `territory`, `cft`, `cd_code`, `note`, lat/lon
+- **Notes:** Public, no auth. Includes both Avería MT and Avería BT. Filter on `service_type='GM'` or `service_des_es='Avería MT'` for medium voltage only. Updates frequently. Official source — poll every cycle.
+- **Map page:** https://www.edistribucion.com/es/averias.html (embeds the Instant App)
+
+### E-Redes (EDP) — Public GCS JSON
+- **Outages (points):** `https://storage.googleapis.com/apdes-prd-interactivemap-resources/outages/eredes/latests/outages.json`
+- **Workorders:** `https://storage.googleapis.com/apdes-prd-interactivemap-resources/outages/eredes/latests/workorders.json`
+- **Zones (polygons):** `https://storage.googleapis.com/apdes-prd-interactivemap-resources/outages/eredes/latests/eredes_zones.json`
+- **Geometry:** Points (lat/lon) + polygon zones for coverage/affected areas
+- **Key fields (outages):** lat, lon, affectedSupplyPoints, status, dates, municipality, etc.
+- **Notes:** Clean public JSON, no auth. Official source — poll every cycle. Includes both outage points and zone polygons.
+- **Map page:** https://www.eredesdistribucion.es/mapa-interactivo-de-la-red
+
+## Other Operator Maps (scrape if needed)
 
 | Operator | Region (approx.) | URL | Type | Geometry / Notes |
 |----------|------------------|-----|------|------------------|
-| e-distribución | Andalucía, Cataluña, Aragón, Baleares, Canarias, etc. | https://www.edistribucion.com/es/averias.html | Interactive map | Approximate **points** over affected areas for unplanned faults + scheduled works. Shows customers affected and estimated restoration time when known. Locations are indicative only. |
-| i-DE | Madrid, Valencia, País Vasco, Castilla, etc. | https://www.i-de.es/outages-scheduled-power-cuts/outages-map | Interactive map + search | Search by municipality or address. Clickable icons for incidents and scheduled works. Scheduled cuts often also published as province-level lists/PDFs. |
-| UFD | Galicia, Madrid (parts), Castilla-La Mancha, etc. | https://www.ufd.es/ (Mapa de incidencias / Estado del servicio) | Interactive map | Active incidents (typically points or zone indicators). Finished incidents not shown. |
-| E-Redes | Asturias (main) | https://www.eredesdistribucion.es/mapa-interactivo-de-la-red | Interactive map | Network status, incidents, and scheduled works. |
-| Viesgo | Cantabria (main) | https://www.viesgodistribucion.com/ (mapa interactivo) | Interactive map | Color-coded status for faults / scheduled cuts. |
+| i-DE | Madrid, Valencia, País Vasco, Castilla, etc. | https://www.i-de.es/outages-scheduled-power-cuts/outages-map | Interactive map + search | Search by municipality or address. Clickable icons. Scheduled cuts often province lists. |
+| UFD | Galicia, Madrid (parts), Castilla-La Mancha, etc. | https://www.ufd.es/ (Mapa de incidencias) | Interactive map | Active incidents (points or zones). |
+| Viesgo | Cantabria (main) | https://www.viesgodistribucion.com/ (mapa interactivo) | Interactive map | Color-coded status. |
 
-**Geometry notes:** All confirmed public maps use approximate **points** (or very coarse area indicators) rather than precise outage polygons. No open public polygon feeds comparable to BKW’s MultiPolygon coverage + transformer points were found. Customer counts and estimated restoration times are frequently available on click.
+**Geometry notes:** Points are approximate. No open polygon feeds for these operators comparable to E-Redes zones or BKW.
 
-### e-distribución API (restricted)
+### e-distribución private API (restricted — do not use for public ETL)
+- **Faults and planned outages API**: Available **only to commercializadoras (retailers)**.
+- Access via https://e-api.edistribucion.com or edistribucionweb@enel.com.
+- **Not public** — we use the FeatureServer instead.
 
-- **Faults and planned outages API**: Available **only to commercializadoras (retailers/suppliers)**.
-- Allows querying whether a specific CUPS is affected by an unplanned fault or scheduled cut, plus start time and estimated resolution.
-- Access request: portal at https://e-api.edistribucion.com or email edistribucionweb@enel.com.
-- **Not public** — unsuitable for direct ETL without retailer credentials.
+## Secondary / Aggregator Sources (never use — official only)
 
-No equivalent public open APIs were identified for i-DE, UFD, E-Redes, or Viesgo.
+These are excluded. Prefer direct official feeds.
 
-## Secondary / Aggregator Sources (use only as fallback)
-
-These scrape the public operator maps above and/or collect user reports. Prefer direct operator scrapes.
-
-- **sinluz.es**: Aggregates programmed cuts from i-DE (province lists), active faults/works from e-distribución and UFD public maps, plus moderated neighbor reports. Map + province pages.
-- **luzmap.es**: Partial coverage, mainly e-distribución derived data + user-style reports.
-- **micortedeluz.com**: User-report focused map by postal code.
-- **geoblackout.com**: User-report maps (Endesa/Naturgy etc.).
+- sinluz.es, luzmap.es, micortedeluz.com, geoblackout.com: scrapers/user reports. **Do not use.**
 
 ## Official / Regulator (non-live)
 
-- **CNMC / MITECO**: Annual zonal quality indices (TIEPI, NIEPI, etc.). Capacity access maps exist (not outage data).
-- **Red Eléctrica (REE / e-sios)**: Transmission-level statistics (ENS, TIM). Useful for national events but not distribution spatial outages.
-- No live spatial distribution outage open data portal identified.
+- **CNMC / MITECO**: Annual zonal quality indices (TIEPI, NIEPI, etc.).
+- **Red Eléctrica (REE / e-sios)**: Transmission-level statistics.
+- No live national spatial distribution portal.
+
+## ETL Wiring Checklist — Endesa & E-Redes (official sources only)
+
+**Policy:** Poll these official public endpoints every cycle. No powercut.io, no aggregators, no secondary sources.
+
+### Endesa / e-distribución (FeatureServer)
+- [ ] Add adapter (reuse ArcGisAdapter pattern from poweroutage_etl if available)
+- [ ] Endpoint: `https://dpa-portalgis.enel.com/server/rest/services/Hosted/ESP_Prod_power_cut_View/FeatureServer/0/query?where=1=1&outFields=*&returnGeometry=true&f=geojson`
+- [ ] Map fields: `affected_client` → customers, `service_des_es`/`service_type` → type (Avería MT = GM, Avería BT = GB), dates, municipality, cause
+- [ ] Optional filter: `service_type='GM'` for Avería MT only
+- [ ] Register in source registry (id: `es-endesa` or `es-edistribucion`)
+- [ ] Set poll interval (5–15 min)
+- [ ] Output to standard outages schema (points)
+- [ ] Test live GeoJSON response and field mapping
+
+### E-Redes (GCS JSON)
+- [ ] Add lightweight JSON adapter (or custom fetch)
+- [ ] Endpoints:
+  - Outages: `https://storage.googleapis.com/apdes-prd-interactivemap-resources/outages/eredes/latests/outages.json`
+  - Workorders: `.../workorders.json`
+  - Zones: `.../eredes_zones.json` (polygons)
+- [ ] Map fields: lat/lon, affectedSupplyPoints → customers, status, dates
+- [ ] Include zone polygons if useful for coverage
+- [ ] Register in source registry (id: `es-eredes`)
+- [ ] Set poll interval (5–15 min)
+- [ ] Output to standard outages schema (points + optional polygons)
+- [ ] Test live JSON and field mapping
+
+### General
+- [ ] Update international source registry / config
+- [ ] Ensure systemd / deploy script includes both
+- [ ] Verify output in `/opt/disasterdb_ETL/poweroutage/output/outages-latest.*`
+- [ ] Confirm no powercut.io dependency anywhere
+- [ ] Ship after both adapters green
 
 ## Integration Notes (ETL)
 
-- **No confirmed public GeoJSON, ArcGIS FeatureServer, or open outage API** suitable for direct wiring (unlike BKW’s `api-outage.bkw.ch`).
-- Recommended approach: custom scrapers targeting the interactive map pages of e-distribución, i-DE, UFD, and E-Redes. Reverse-engineer network calls if possible (points with lat/lon, customers, ETR, status).
-- Geocode municipality / street strings where only names are returned.
-- Prioritize the three largest (e-distribución, i-DE, UFD) for maximum coverage.
-- Poll politely (respect rate limits; maps update roughly every few minutes).
-- Service territories: use known CUPS prefixes or existing distributor maps for attribution where needed.
-- Explicitly **exclude powercut.io**.
+- **Confirmed clean public feeds** for direct wiring: e-distribución FeatureServer + E-Redes GCS JSON.
+- Always official source, every poll.
+- Poll politely (5–15 min).
+- Service territories: use territory codes or CUPS prefixes for attribution.
+- Explicitly **exclude powercut.io** and all aggregators.
 
 ## Coverage Gaps
 
 - Smaller local distributors (~300 total) rarely publish public maps or feeds.
+- i-DE and UFD still require map scraping (no clean public JSON/FeatureServer confirmed).
 - Border areas between distributors require careful attribution.
 - No single national spatial feed exists.
-- Scheduled cuts are better covered than unplanned faults for some operators (province lists vs real-time map points).
 
 ---
 
-*Part of the DisasterDB / PowerOutageMap.live spatial-first catalog. Replaces any previous powercut.io dependency.*
+*Part of the DisasterDB / PowerOutageMap.live spatial-first catalog. Official sources only. Replaces any previous powercut.io dependency.*
