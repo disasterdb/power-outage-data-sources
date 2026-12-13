@@ -1,0 +1,80 @@
+# Brazil Power Outage Sources
+
+**Last updated:** 2026-12-13
+**Status:** Fragmented by concessionária. Subset of major distributors publish public interactive outage/monitoring maps. No single national open spatial API yet.
+**Note:** powercut.io is **not** used. We replace it with direct official sources only.
+
+## Official Live / Near-Real-Time Spatial & Monitoring Sources
+
+### Enel (São Paulo, Rio de Janeiro, Ceará)
+- **SP map**: https://www.enel.com.br/pt/Informativos/mapa-falta-de-luz.html (region-specific equivalents for Rio and Ceará)
+- **Data**: Municipality-level choropleth — total customers, interrupted customers, % interrupted
+  Bands: 0-5%, 5-15%, 15-30%, 30-50%, 50%+
+- **Geometry**: Municipalities / affected areas
+- **Coverage**: Grande São Paulo, Enel Rio (Ampla), full Ceará
+
+### CEMIG (Minas Gerais)
+- **Map**: https://www.cemig.com.br/mapa-de-fornecimento-de-energia/
+- **Data**: Emergency (emergencial) and programmed (programado) outages; % of municipality affected; duration ranges
+- **Geometry**: Points/icons for posts/poles where consumer units are connected + municipality views
+- Strong interactive detail
+
+### CPFL Group (Paulista, Piratininga, Santa Cruz, RGE)
+- **Monitoring**: https://www.cpfl.com.br/monitoramento-interrupcoes-fornecimento
+- **Coverage**: Multiple São Paulo concessions + RGE (Rio Grande do Sul areas)
+- **Features**: Map of % emergency interruptions by municipality (bands 0-5%, 5-15%, 15-30%, 30-50%, +50%); customer interrupted counts; duration bands (<1h to >48h); occurrence tables by município/bairro; teams in field; emergency vs programmed distinction
+- **Geometry**: Municipality choropleth + tabular detail
+
+### Equatorial CEEE (Rio Grande do Sul)
+- **Map**: https://ceee.equatorialenergia.com.br/monitoramento-de-interrupcoes/
+- **Features**: Interactive monitoring — consumers affected, interruption counts, teams in field, duration ranges, points/clusters by customer impact
+- **Geometry**: Map with duration and customer-sized indicators
+
+### Copel (Paraná)
+- **Real-time desligamento**: Linked from https://www.copel.com/site/copel-distribuicao/interrupcao-em-situacao-de-emergencia/
+  Interactive map: https://cdn.copel.com/aneel-informacoes/index.html
+- **Data**: Consumers affected, total interruptions, teams in field, duration bands, map visualization
+- Also publishes emergency situation interruption reports (PDFs)
+
+### ANEEL National Monitoring
+- **Portal Reports Hub**: https://portalrelatorios.aneel.gov.br/hubDistribuicao
+  Specific real-time dashboard: **Monitoramento das Interrupções do Fornecimento no Brasil**
+  https://portalrelatorios.aneel.gov.br/hubDistribuicao/monitoramentoInterrupcoesFornecimentoBrasil
+  Tracks interruptions in real time (national view).
+
+- **RADAR system**: Announced August 2025. Full distributor adoption targeted by January 2026 (pilot with CPFL Santa Cruz).
+  Distributors report interruptions and restoration estimates within 15 minutes.
+  Public access via ANEEL Consumidor app or agency site. Provides consumer counts without power by region.
+  Status as of mid-December 2026: Near or at full rollout window; national real-time source once fully operational.
+
+### Other Official Channels (Reporting / Planned)
+Most remaining major groups (Neoenergia/Coelba/Cosern/Elektro/Brasília, Energisa multi-state, Light, Celesc, EDP, Equatorial other states, Amazonas Energia/Âmbar, etc.) do **not** currently publish open public spatial outage maps. They offer:
+- Phone (often 116 or dedicated 0800)
+- Official apps / virtual agencies for reporting and status
+- Planned outage announcements (websites, WhatsApp, notifications)
+- Emergency situation reports (PDFs, per ANEEL requirements)
+
+Official contact directory: ANEEL “Fale com a sua distribuidora”
+https://www.gov.br/aneel/pt-br/canais_atendimento/fale-com-a-sua-distribuidora
+
+## Historical / Open Data (ANEEL — Official)
+- **Dados Abertos portal**: https://dadosabertos.aneel.gov.br/
+  - Ocorrências Emergenciais nas Redes de Distribuição (monthly, from 2017; município / conjunto elétrico; CSV/Parquet)
+  - Interrupções de Energia Elétrica nas Redes de Distribuição (detailed records)
+- **BDGD** (Base de Dados Geográfica da Distribuidora): Annual geodatabases of network assets (poles, transformers, medium-voltage lines, etc.) per concessionária. Static infrastructure geometry, not live outages. Available via ANEEL; usable in QGIS.
+
+## Geometry & Schema Summary (Official Sources)
+- **Municipality choropleth / % interrupted**: Enel, CPFL, CEMIG (partial)
+- **Points / post-level**: CEMIG (posts), Equatorial CEEE, Copel
+- **Typical fields**: Municipality/bairro, total customers, customers interrupted / %, type (emergency/planned), duration ranges, teams in field, last update timestamp
+- **Machine-readable**: Limited open public GeoJSON/FeatureServers from distributors. Maps are primarily interactive web UIs (scrapable). ANEEL provides bulk historical downloads and the emerging real-time dashboard/RADAR.
+
+## Priorities for Official Coverage (PowerOutageMap.live)
+1. Direct integration/scraping of Enel, CEMIG, CPFL, Equatorial CEEE, and Copel monitoring maps.
+2. Monitor and extract from ANEEL real-time interruption dashboard + RADAR once fully public.
+3. Use ANEEL historical open data for analysis and validation.
+4. For remaining concessionárias: official reporting channels and planned-outage notices only until public maps or RADAR expand coverage.
+
+---
+
+*Part of the DisasterDB / PowerOutageMap.live spatial-first catalog. Replaces any previous powercut.io dependency. Official sources only.*
