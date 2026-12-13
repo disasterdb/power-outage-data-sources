@@ -1,17 +1,24 @@
 # Brazil Power Outage Sources
 
-**Last updated:** 2026-12-13
-**Status:** Fragmented by concessionária. Subset of major distributors publish public interactive outage/monitoring maps. No single national open spatial API yet.
+**Last updated:** 2026-12-13  
+**Status:** Fragmented by concessionária. Subset of major distributors publish public interactive outage/monitoring maps. No single national open spatial API yet.  
 **Note:** powercut.io is **not** used. We replace it with direct official sources only.
 
 ## Official Live / Near-Real-Time Spatial & Monitoring Sources
 
 ### Enel (São Paulo, Rio de Janeiro, Ceará)
-- **SP map**: https://www.enel.com.br/pt/Informativos/mapa-falta-de-luz.html (region-specific equivalents for Rio and Ceará)
-- **Data**: Municipality-level choropleth — total customers, interrupted customers, % interrupted
-  Bands: 0-5%, 5-15%, 15-30%, 30-50%, 50%+
-- **Geometry**: Municipalities / affected areas
-- **Coverage**: Grande São Paulo, Enel Rio (Ampla), full Ceará
+
+Official municipality-level choropleth maps + tables. Leaflet maps with OpenStreetMap basemap. Updated frequently (timestamps shown on page, e.g. 13/12/2026 ~18:00). No public API or GeoJSON endpoint identified — scrape HTML table + map layers.
+
+| Concession | Official Map URL | Coverage | Data |
+|------------|------------------|----------|------|
+| Enel São Paulo | https://www.enel.com.br/pt-saopaulo/Informativos/mapa-falta-de-luz.html | Grande São Paulo / RMSP (24 municipalities) | Table: Município, Clientes Totais, Clientes Interrompidos, % Clientes Interrompidos. Bands: 0-5%, 5-15%, 15-30%, 30-50%, 50%+. Total concession ~8.8M clients. |
+| Enel Rio de Janeiro | https://www.enel.com.br/pt/Informativos/mapa-falta-de-luz.html | RM Rio de Janeiro (Ampla) | Same table structure. Total ~2.7M clients. |
+| Enel Ceará | https://www.enel.com.br/pt-ceara/Informativos/mapa-falta-de-luz.html | Full Ceará concession | Same municipality % map + table. |
+
+Additional SP page: https://www.enel.com.br/pt-saopaulo/Informativos/ocorrencias-de-falta-de-luz.html (open occurrences by municipality).
+
+**Scraping notes:** Tables are static HTML. Map loads dynamically ("Buscando áreas de falta de energia..."). Polite polling aligned with 30-min regulatory cadence. Geometry is municipality-level; geocode or join to IBGE boundaries for polygons.
 
 ### CEMIG (Minas Gerais)
 - **Map**: https://www.cemig.com.br/mapa-de-fornecimento-de-energia/
