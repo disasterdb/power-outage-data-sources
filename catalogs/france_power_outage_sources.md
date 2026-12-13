@@ -1,62 +1,79 @@
 # France Power Outage Sources
 
 **Last updated:** 2026-12-13  
-**Status:** No national open spatial GeoJSON/FeatureServer for live distribution outages. Coverage requires scraping the public Enedis AJAX endpoint used by their own map + RTE EcoWatt API.  
+**Status:** No official open national GeoJSON / FeatureServer for live distribution outages.  
 **Note:** powercut.io is **not** used. We replace it with direct official sources.
 
-## Primary Scrape Targets
+France’s distribution is primarily handled by **Enedis** (~95% of mainland France). Transmission is managed by **RTE**. A small number of local distribution companies (ELDs / régies) operate in specific cities (Strasbourg, Grenoble, Metz, etc.).
 
-### 1. Enedis Distribution Outages (~95% of mainland France)
-- **Official page:** https://www.enedis.fr/panne-et-interruption (or result pages)
-- **Undocumented AJAX endpoint** (used by Enedis own map; confirmed via Gladys integration and reverse-engineering):
-  - `GET https://www.enedis.fr/panne-interruption-ajax`
-  - Required query params: `insee={INSEE_code}&type=municipality&adresse={city}&CPVille={city postal}&name={city}&district=&city={city}`
-  - Headers: `Accept: application/json`, polite User-Agent identifying the bot.
-  - Example: `?insee=71270&type=municipality&adresse=Mâcon&CPVille=Mâcon%2071000&name=Mâcon&district=&city=Mâcon`
-- **Response structure (200):**
-  - `resultMegacache.listeCoupuresInfoReseau`: array of outages (streets/lieux, status/etatCoupure, restoration dateRealimentation, households nbFoyersCoupes, type incident/works, network BT/HTA, etc.)
-  - `listeCrises` for exceptional events (storms)
-  - `noCoupure: "true"` when empty
-  - Commune polygon geometry often included
-  - 400 with `errorServices: "true"` = commune not served by Enedis (local régie / ELD ~5%)
-- **Spatial:** Street names + commune. Geocode via API Adresse / BAN (`https://api-adresse.data.gouv.fr/search/`) or use returned geometry / commune centroid fallback. Community projects (angristan/enedis) match to OSM ways for line geometry.
-- **Update frequency:** Live on the public map; recommend 10-15 min polling for priority communes, slower full sweep.
-- **Coverage:** ~95% of mainland France. Excludes local distribution companies (Strasbourg, Grenoble, Metz, etc.) and overseas territories.
-- **Notes:** Undocumented (may change without notice). No cookies strictly required in community implementations. Rate-limit politely. No official bulk national endpoint.
+## Primary Official Sources
 
-### 2. RTE EcoWatt (Transmission / National Grid Stress Signal)
-- **Official public API:** `GET https://digital.iservices.rte-france.com/open_api/ecowatt/v5/signals`
-- **Auth:** OAuth2 client credentials (free account + application registration on https://data.rte-france.com).
-- **Returns:** Signals for D to D+3: dvalue (1=green / 2=orange / 3=red), hourly hvalue (0-3), messages.
-- **Rate limit:** ~1 call every 15 minutes.
-- **Spatial:** National (or regional context). Useful as status layer / metadata, not customer outages.
-- **Supplemental open data:** éCO2mix / ODRE for generation mix, consumption, CO₂ intensity, nuclear availability (no auth, hourly).
+### 1. Enedis — Public Outage Map (AJAX endpoint)
 
-## Supporting Official Open Data (not live outages)
-- **data.enedis.fr / opendata.enedis.fr:** Network cartography (HTA/BT lines, poles, substations — often GeoJSON or shapefiles, EPSG:2154), annual continuity indicators (Critère B, SAIDI-like), quality of supply.
-- **data.gouv.fr / geo.api.gouv.fr:** INSEE commune codes, names, postcodes, population, centroids (for polling list and fallback geometry). Code Officiel Géographique (COG).
-- **ODRE (opendata.reseaux-energies.fr):** Broader energy open data including RTE transparency.
+- **Coverage:** ~95% of mainland France (Enedis territory).
+- **Public page:** https://www.enedis.fr/panne-et-interruption / “Carte des coupures”
+- **Endpoint (undocumented, used by Enedis own page):**
+  ```
+  GET https://www.enedis.fr/panne-interruption-ajax
+      ?insee={INSEE}
+      &type=municipality
+      &adresse={commune}
+      &CPVille={commune} {postcode}
+      &name={commune}
+      &district=
+      &city={commune}
+  ```
+  - `name` and `city` are required (400 without them).
+  - Example: `insee=71270` (Mâcon), `city=Mâcon`, `CPVille=Mâcon 71000`
+- **Headers:** `Accept: application/json` + identifying `User-Agent` (e.g. `PowerOutageMap.live/disasterdb-bot`).
+- **Response (200):**
+  - `resultMegacache.listeCoupuresInfoReseau` — list of outages (streets/lieux, status, restoration estimate, `nbFoyers`, type BT/HTA, incident vs works).
+  - `listeCrises` — exceptional events (storms, etc.).
+  - `noCoupure: "true"` when empty.
+  - Commune polygon (GeoJSON) often included.
+  - Sometimes street geometry in Web Mercator.
+- **Errors:**
+  - 400 + `errorServices: "true"` → commune not served by Enedis (ELD / régie).
+  - `errorMegacache: "true"` → service temporarily down.
+- **Update frequency:** Live on the page. Community scrapers poll every 10–15 min.
+- **Spatial:** Address/street labels by default. Geocode via API Adresse (BAN) or use returned geometry. Commune centroid as fallback.
+- **Notes:** Undocumented endpoint (may change). Same source used by Gladys Assistant integration (`William-De71/gladys-enedis-outages`) and angristan/enedis street-level map. Polite rate limiting required.
 
-## Community / Secondary Sources (not primary for ETL)
-- **angristan/enedis** (https://github.com/angristan/enedis + live map enedis.stanislas.cloud): Street-level MapLibre map. Scrapes Enedis reports, geocodes streets, matches OSM geometry. Rate-limited public API.
-- **Gladys Assistant integration** (William-De71/gladys-enedis-outages): Uses the same Enedis AJAX endpoint for home automation.
-- **Coupure-Elec.fr:** Collaborative platform with map, city pages, and partner MCP/API.
-- **GeoBlackout** (geoblackout.com/fr): Crowd-sourced user reports (points).
-- Local régies (ELDs): Separate operator pages where they exist (not covered by Enedis AJAX).
+### 2. RTE — EcoWatt (National Grid Stress Signal)
+
+- **Official API:** `GET https://digital.iservices.rte-france.com/open_api/ecowatt/v5/signals`
+- **Auth:** OAuth2 client credentials (free account + app registration on https://data.rte-france.com).
+- **Rate limit:** ~1 call / 15 minutes.
+- **Returns:** Signals for D to D+3: `dvalue` (1 green / 2 orange / 3 red), hourly `hvalue`, messages.
+- **Use:** National system status layer (not customer outages).
+- **Supplementary open data:** éCO2mix / ODRE for generation mix, consumption, CO₂ intensity, nuclear availability (no auth).
+
+## Supporting Open Data (not live outages)
+
+- **data.enedis.fr / opendata.enedis.fr:** Network assets (aerial/underground HTA/BT lines, poles, substations) as shapefile/GeoJSON. Annual continuity indicators (Critère B, SAIDI/SAIFI style).
+- **geo.api.gouv.fr / INSEE COG:** Official commune list (INSEE codes, names, postcodes, population, centroids).
+- **API Adresse / BAN:** Free street geocoding (`https://api-adresse.data.gouv.fr/search/`).
+
+## Community & Aggregators (secondary only)
+
+- **angristan/enedis** (https://github.com/angristan/enedis + live map enedis.stanislas.cloud): Street-level MapLibre map. Scrapes Enedis reports → geocodes → matches OSM geometry.
+- **Gladys Assistant** (`William-De71/gladys-enedis-outages`): Same AJAX endpoint, commune + street level for home automation.
+- **Coupure-Elec.fr:** Collaborative map + partner API.
+- **GeoBlackout** (geoblackout.com/fr): User reports (points).
 
 ## Integration Notes (ETL)
-- Primary path: Batch poll Enedis AJAX by INSEE (priority large communes first; skip recently empty). Parse to GeoJSON Points (BAN-geocoded streets) or MultiLineStrings (optional OSM match). Include commune polygons as fallback.
-- EcoWatt: Separate module with OAuth for national status.
-- Output: Standard GeoJSON FeatureCollection compatible with PowerOutageMap.live (properties: operator="Enedis", country="FR", customers_affected, estimated_restoration, type, status, source="enedis.fr/panne-interruption-ajax", commune, street).
-- User-Agent identifying PowerOutageMap.live / disasterdb bot. Cache geocodes and empty results. Back off on 429/5xx.
-- Fits existing poweroutage_etl architecture (systemd service → local output → Bunny CDN).
+
+- Primary path for PowerOutageMap.live: Enedis AJAX (priority large communes every 10–15 min + batched full sweep) + optional BAN geocoding + RTE EcoWatt national signal.
+- Output: Standard GeoJSON FeatureCollection (points preferred; commune polygons as fallback).
+- Identify bot in User-Agent. Back off on 429/5xx. Monitor for endpoint changes.
+- ELDs (~5%) return 400 — skip or handle separately later.
+- No official customer-level bulk open API exists.
 
 ## Coverage Gaps
-- Local distribution companies (régies / ELDs, ~5%): Strasbourg, Grenoble, Metz, and others. Require separate scrapes if pages exist.
-- Overseas territories and Corsica (not fully covered by mainland Enedis).
-- No official national bulk open FeatureServer or GeoJSON for live customer outages.
-- Street-level geometry requires geocoding or OSM matching (not always perfect).
+
+- Local régies / ELDs (Strasbourg, Grenoble, Metz, some rural areas) and overseas territories are not covered by the Enedis endpoint.
+- No single national open spatial FeatureServer for live outages.
 
 ---
 
-*Part of the DisasterDB / PowerOutageMap.live spatial-first catalog. Replaces any previous powercut.io dependency. Research based on official public pages, Gladys integration reverse-engineering, and community scrapers.*
+*Part of the DisasterDB / PowerOutageMap.live spatial-first catalog. Replaces any previous powercut.io dependency.*
