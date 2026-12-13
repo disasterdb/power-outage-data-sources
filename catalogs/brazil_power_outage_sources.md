@@ -6,9 +6,21 @@
 
 ## Official Live / Near-Real-Time Spatial & Monitoring Sources
 
+### CEMIG (Minas Gerais) — **Working WP-JSON (priority, live in ETL)**
+- **Map**: https://www.cemig.com.br/mapa-de-fornecimento-de-energia/
+- **Working endpoints** (empty POST, browser headers required):
+  - `POST https://www.cemig.com.br/wp-json/api-form-mapa-fornecimento-detail/v1/send-form` — individual outage events (`numeroOcorrencia`, `municipio`, `bairro`, `qtdeUnidadesInterrompidas`, `tipo`, `status`, `causa`, `previsaoRetorno`, `data`)
+  - `POST https://www.cemig.com.br/wp-json/api-form-mapa-fornecimento-summary/v1/send-form` — municipality counts & crews
+  - `POST https://www.cemig.com.br/wp-json/api-form-mapa-fornecimento/v1/send-form` — municipality GeoJSON polygons
+  - `POST https://www.cemig.com.br/wp-json/api-form-mapa-fornecimento-last-update/v1/send-form` — ISO timestamp
+- **Note**: The older `...-markers/v1/send-form` endpoint currently returns HTTP 500 (PHP memory exhaustion). Detail is used instead.
+- **Egress**: CEMIG WAF blocks many datacenter IPs. Requires a Brazil or neutral egress proxy (`WARP_PROXY_URL=socks5h://...`). Confirmed working via Privado WireGuard netns + local microsocks.
+- **Coverage**: ~9.4M customers, 774 municipalities in Minas Gerais.
+- **ETL status**: Live in `poweroutage_etl` as `br-mg-cemig` (CemigAdapter).
+
 ### Enel (São Paulo, Rio de Janeiro, Ceará)
 
-Official municipality-level choropleth maps + tables. Leaflet maps with OpenStreetMap basemap. Updated frequently (timestamps shown on page). No public API or GeoJSON endpoint identified — scrape HTML table + map layers.
+Official municipality-level choropleth maps + tables. Leaflet maps with OpenStreetMap basemap. Updated frequently. No public API or GeoJSON endpoint identified — scrape HTML table + map layers.
 
 | Concession | Official Map URL | Coverage | Data |
 |------------|------------------|----------|------|
@@ -19,20 +31,6 @@ Official municipality-level choropleth maps + tables. Leaflet maps with OpenStre
 Additional SP page: https://www.enel.com.br/pt-saopaulo/Informativos/ocorrencias-de-falta-de-luz.html (open occurrences by municipality).
 
 **Scraping notes:** Tables are static HTML. Map loads dynamically. Polite polling aligned with 30-min regulatory cadence. Geometry is municipality-level; geocode or join to IBGE boundaries for polygons.
-
-### CEMIG (Minas Gerais) — **Public WP-JSON endpoints (working with egress proxy)**
-
-- **Map page**: https://www.cemig.com.br/mapa-de-fornecimento-de-energia/
-- **Working endpoints** (empty POST, application/json):
-  - Detail (outage records): `POST https://www.cemig.com.br/wp-json/api-form-mapa-fornecimento-detail/v1/send-form`
-    - Returns `{ dados: [ { numeroOcorrencia, municipio, bairro, data, duracao, tipo, status, qtdeUnidadesInterrompidas, causa, previsaoRetorno } ] }`
-    - ~750 outages typical. Used by the ETL.
-  - Summary (municipality counts): `POST https://www.cemig.com.br/wp-json/api-form-mapa-fornecimento-summary/v1/send-form`
-  - Municipality GeoJSON polygons: `POST https://www.cemig.com.br/wp-json/api-form-mapa-fornecimento/v1/send-form`
-  - Last update timestamp: `POST https://www.cemig.com.br/wp-json/api-form-mapa-fornecimento-last-update/v1/send-form`
-- **Markers endpoint** (`...-markers/v1/send-form`) currently returns HTTP 500 (PHP memory exhaustion) — do not use.
-- **Proxy required**: Direct calls from many datacenter IPs are blocked. The ETL routes these via `WARP_PROXY_URL` (local netns SOCKS, currently Amsterdam exit). Set `WARP_PROXY_URL=socks5h://10.200.1.2:1080` (or equivalent).
-- **Implemented** as `br-mg-cemig` in the poweroutage ETL.
 
 ### CPFL Group (Paulista, Piratininga, Santa Cruz, RGE)
 - **Monitoring**: https://www.cpfl.com.br/monitoramento-interrupcoes-fornecimento
@@ -45,12 +43,12 @@ Additional SP page: https://www.enel.com.br/pt-saopaulo/Informativos/ocorrencias
 - **Features**: Interactive monitoring — consumers affected, interruption counts, teams in field, duration ranges, points/clusters by customer impact
 - **Geometry**: Map with duration and customer-sized indicators
 
-### Copel (Paraná) — **Public JSON APIs**
-- **Interactive map**: https://cdn.copel.com/aneel-informacoes/index.html
-- **Endpoints** (no auth):
-  - Occurrence points: `https://cdn.copel.com/aneel-informacoes/api/portal/mapa_poligonos_data` (lat/long + qtd_consumidores)
-  - Contingency summary: `https://cdn.copel.com/aneel-informacoes/api/portal/contingencia_copel`
-- Clean public JSON. Suitable for direct ETL.
+### Copel (Paraná) — **Next priority (clean JSON)**
+- **Real-time desligamento**: Linked from https://www.copel.com/site/copel-distribuicao/interrupcao-em-situacao-de-emergencia/
+  Interactive map: https://cdn.copel.com/aneel-informacoes/index.html
+- **Data**: Consumers affected, total interruptions, teams in field, duration bands, map visualization
+- Known public JSON under the aneel-informacoes CDN (occurrence points with lat/long + qtd_consumidores, contingency summary). Worth re-probing for stable endpoints.
+- Also publishes emergency situation interruption reports (PDFs)
 
 ### ANEEL National Monitoring
 - **Portal Reports Hub**: https://portalrelatorios.aneel.gov.br/hubDistribuicao
@@ -83,14 +81,16 @@ https://www.gov.br/aneel/pt-br/canais_atendimento/fale-com-a-sua-distribuidora
 - **Municipality choropleth / % interrupted**: Enel, CPFL, CEMIG (partial)
 - **Points / post-level**: CEMIG (posts), Equatorial CEEE, Copel
 - **Typical fields**: Municipality/bairro, total customers, customers interrupted / %, type (emergency/planned), duration ranges, teams in field, last update timestamp
-- **Machine-readable**: Limited open public GeoJSON/FeatureServers from distributors. Maps are primarily interactive web UIs (scrapable). CEMIG and Copel now have usable JSON endpoints. ANEEL provides bulk historical downloads and the emerging real-time dashboard/RADAR.
+- **Machine-readable**: Limited open public GeoJSON/FeatureServers from distributors. Maps are primarily interactive web UIs (scrapable). ANEEL provides bulk historical downloads and the emerging real-time dashboard/RADAR.
+- **Working machine-readable**: CEMIG WP-JSON detail + summary + polygons (with egress proxy).
 
 ## Priorities for Official Coverage (PowerOutageMap.live)
-1. Direct integration of CEMIG (WP-JSON detail + polygons, via proxy) and Copel JSON — both implemented or ready.
-2. Scraping of Enel, CPFL, and Equatorial CEEE monitoring maps.
-3. Monitor and extract from ANEEL real-time interruption dashboard + RADAR once fully public.
-4. Use ANEEL historical open data for analysis and validation.
-5. For remaining concessionárias: official reporting channels and planned-outage notices only until public maps or RADAR expand coverage.
+1. CEMIG (Minas Gerais) — **done** (detail endpoint + proxy).
+2. Copel (Paraná) — next clean JSON target.
+3. Direct integration/scraping of Enel, CPFL, and Equatorial CEEE monitoring maps.
+4. Monitor and extract from ANEEL real-time interruption dashboard + RADAR once fully public.
+5. Use ANEEL historical open data for analysis and validation.
+6. For remaining concessionárias: official reporting channels and planned-outage notices only until public maps or RADAR expand coverage.
 
 ---
 
