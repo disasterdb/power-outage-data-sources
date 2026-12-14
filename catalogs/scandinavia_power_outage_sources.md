@@ -1,21 +1,21 @@
 # Scandinavia (Nordics) Power Outage Sources
 
-**Last updated:** 2026-12-13 (verified live)  
-**Status:** Clean public official spatial feed confirmed for Elvia (Norway) FeatureServer. Other major DSOs (Sweden Ellevio/Vattenfall, Denmark Radius/Cerius/N1, Finland Caruna/Elenia) have interactive outage maps only — scrape + geocode path. powercut.io fully excluded.  
+**Last updated:** 2026-12-14 (Elvia adapter shipped)  
+**Status:** Clean public official spatial feed confirmed for Elvia (Norway) FeatureServer — adapter implemented and registered in GeoScobie/poweroutage_etl. Other major DSOs (Sweden Ellevio/Vattenfall, Denmark Radius/Cerius/N1, Finland Caruna/Elenia) have interactive outage maps only — scrape + geocode path. powercut.io fully excluded.  
 **Note:** Always poll official public endpoints every cycle. No aggregators. powercut.io is **not** used. Spatial first.
 
 The Nordic region (Norway, Sweden, Denmark, Finland) has highly fragmented distribution: many local DSOs (often municipal or regional) under national TSOs (Statnett, Svenska kraftnät, Energinet, Fingrid). No single national open FeatureServer for distribution outages exists comparable to Spain/Italy Enel feeds. Primary path is direct DSO maps/feeds.
 
 ## Primary Official Spatial Sources (Direct ETL)
 
-### Elvia (Norway) — Public ArcGIS FeatureServer (priority)
+### Elvia (Norway) — Public ArcGIS FeatureServer (priority) ✅ SHIPPED
 
 - **Endpoint:** `https://services-eu1.arcgis.com/AcdYbPzrkOfBOQDL/arcgis/rest/services/avbrudd2_offentlig_visning/FeatureServer`
 - **Layers:**
   - Layer 0: `points` (esriGeometryPoint)
   - Layer 1: `polygons` (esriGeometryPolygon)
 - **Query example (GeoJSON points):** `https://services-eu1.arcgis.com/AcdYbPzrkOfBOQDL/arcgis/rest/services/avbrudd2_offentlig_visning/FeatureServer/0/query?where=1=1&outFields=*&returnGeometry=true&f=geojson`
-- **Geometry:** Points and polygons (UTM zone 33N / EPSG:32633; convert to WGS84 for mapping).
+- **Geometry:** Points and polygons (UTM zone 33N / EPSG:32633; ArcGisAdapter requests outSR=4326 for WGS84).
 - **Key fields (both layers):**
   - `antallkunder`: Number of customers affected (integer)
   - `avbruddstype`: Outage type (e.g. "Unplanned")
@@ -24,7 +24,7 @@ The Nordic region (Norway, Sweden, Denmark, Finland) has highly fragmented distr
   - `utkoblingstart` / `utkoblingslutt`: Disconnection start/end (date)
   - `geoevent_receivedtime`: Last updated
   - `kommune`, `kommunenummer`, `fylke`, `postnummer`, `poststed`, `nettstasjon`, `beskrivelse` (customer message)
-- **Notes:** Public, no auth. Supports JSON/geoJSON/PBF. maxRecordCount typically 1000–2000. Definition query on polygons filters active deenergized with customers > 0. Covers Elvia's large area (Oslo, Akershus, Innlandet, Østfold — ~2 million people, ~50,000 km²). Official source — poll every cycle. Verified live 2026-12-13 (sample point in Ringsaker, Unplanned, deenergized). Map page embeds this service.
+- **Notes:** Public, no auth. Supports JSON/geoJSON/PBF. maxRecordCount typically 1000–2000. Definition query on polygons filters active deenergized with customers > 0. Covers Elvia's large area (Oslo, Akershus, Innlandet, Østfold — ~2 million people, ~50,000 km²). Official source — poll every cycle. Verified live 2026-12-13. Adapter: `etl/adapters/no-elvia.ts` (NoElviaAdapter, multi-layer) registered in international.ts.
 - **Map page:** https://www.elvia.no/strombruddskart/
 
 ## Other Operator Maps (scrape if needed)
@@ -67,14 +67,15 @@ powercut.io is **fully excluded**. Prefer direct official DSO maps/FeatureServer
 
 **Policy:** Poll official public endpoints/maps every cycle. Direct FeatureServer preferred. For interactive maps: scrape + geocode (municipality/street centroids or address). No aggregators. powercut.io excluded.
 
-### Elvia (Norway FeatureServer)
+### Elvia (Norway FeatureServer) ✅ SHIPPED
 
-- [ ] Adapter for `avbrudd2_offentlig_visning` FeatureServer (layers 0/1).
-- [ ] Query GeoJSON with `outFields=*` + geometry.
-- [ ] Map fields: `antallkunder` → customers, `avbruddstype` → type (unplanned/planned), dates, `kommune`/`poststed`.
-- [ ] Reproject EPSG:32633 → WGS84.
-- [ ] Handle maxRecordCount / pagination if needed.
-- [ ] Filter active (`statusavbrudd` deenergized or equivalent).
+- [x] Adapter for `avbrudd2_offentlig_visning` FeatureServer (layers 0/1). — `no-elvia.ts` on main
+- [x] Query GeoJSON with `outFields=*` + geometry. — ArcGisAdapter handles
+- [x] Map fields: `antallkunder` → customers, `avbruddstype` → type (unplanned/planned), dates, `kommune`/`poststed`.
+- [x] Reproject EPSG:32633 → WGS84. — outSR=4326 requested
+- [x] Handle maxRecordCount / pagination if needed. — ArcGisAdapter pagination
+- [x] Filter active (`statusavbrudd` deenergized or equivalent). — polygons layer definition query
+- [x] Register adapters in international.ts (import + NO-EAST coverage + instantiation).
 
 ### Other DSOs (scrape path)
 
@@ -85,14 +86,14 @@ powercut.io is **fully excluded**. Prefer direct official DSO maps/FeatureServer
 
 ### General
 
-- [ ] Register adapters in international.ts (or equivalent).
-- [ ] Coverage entry for NO/SE/DK/FI.
-- [ ] Test live queries; handle rate limits / HTML changes.
-- [ ] Exclude powercut.io and other aggregators.
+- [x] Register adapters in international.ts (or equivalent). — NoElviaAdapter
+- [x] Coverage entry for NO/SE/DK/FI. — NO-EAST partial ~40% (Elvia); SE/DK/FI open
+- [ ] Test live queries; handle rate limits / HTML changes. — Elvia verified; scrape targets pending
+- [x] Exclude powercut.io and other aggregators.
 
 ## Integration Notes (ETL)
 
-- Elvia is the clear spatial win — implement first.
+- Elvia is the clear spatial win — **implemented and registered** (`NoElviaAdapter` in `etl/adapters/no-elvia.ts` + `etl/registry/international.ts`).
 - Remaining coverage via scraping + geocoding (Germany-style path).
 - National TSO traffic lights / system state useful for context (not customer outages).
 - Finnish national map can supplement but prefer primary DSO sources.
@@ -103,5 +104,6 @@ powercut.io is **fully excluded**. Prefer direct official DSO maps/FeatureServer
 - Low-voltage / last-mile faults often not shown or delayed on maps (common pattern).
 - Smaller DSOs may lack public maps — rely on news/X for major events if needed (secondary).
 - Historical data available via regulators but not live spatial.
+- Norway: Glitre, Lede, and other DSOs outside Elvia territory still uncovered (scrape path).
 
-**Next:** Implement Elvia adapter; research scrape targets for Ellevio/Caruna/Radius. Update COMPREHENSIVE_WORLD_CATALOG.md Nordics section.
+**Next:** Research stable scrape targets for Ellevio, Caruna, Radius/Cerius/N1; implement scrape+geocode adapters. Update COMPREHENSIVE_WORLD_CATALOG.md Nordics section to Spatial for Elvia.
