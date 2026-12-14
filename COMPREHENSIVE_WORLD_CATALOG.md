@@ -1,6 +1,6 @@
 # Comprehensive Worldwide Power Outage Data Sources Catalog
 
-**Expanded regional details — December 11, 2026.**
+**Expanded regional details — December 14, 2026.**
 
 ## Legend
 - **Spatial**: Native geometry (Point / Polygon / GeoJSON / ArcGIS)
@@ -31,20 +31,22 @@
 - Many regional DSOs (e.g. Stromnetz Berlin, SWM): Map only. No national open spatial. Placeholder.
 
 ### Spain
-- **e-distribución**: Restricted retailer API. Public map. Placeholder.
+- **e-distribución**: Spatial — ArcGIS FeatureServer (official, Avería MT/BT). Adapter shipped.
 - Others (Iberdrola i-DE, etc.): Map.
 
 ### Italy
-- **e-distribuzione**: Map. Placeholder.
-- Regional (Areti, Edyna): Map.
+- **e-distribuzione**: Spatial — ArcGIS FeatureServer (official). Adapter shipped.
+- Regional (Areti, Edyna): Map / partial spatial.
 
 ### Poland
 - **Monitor OSD**: Spatial — Point API aggregating Tauron, Energa, PGE, etc. Public.
 
 ### Nordics & Baltics
+- **Norway — Elvia**: Spatial — Public ArcGIS FeatureServer (`avbrudd2_offentlig_visning`, layers 0 points + 1 polygons). Adapter `NoElviaAdapter` shipped + registered (NO-EAST ~40%). Checklist complete in catalogs/scandinavia_power_outage_sources.md. Covers Oslo/Akershus/Innlandet/Østfold.
 - Finland (Caruna, Elenia): Map.
-- Norway (Elvia, Glitre): Map.
+- Norway (other DSOs: Glitre, Lede, etc.): Map.
 - Sweden (Vattenfall, Ellevio): Map.
+- Denmark (Radius, Cerius, N1): Map.
 - Estonia, Latvia, Lithuania: Map. Placeholders.
 
 ### Other Europe
@@ -75,7 +77,7 @@
 - SGCC, PLN, various DISCOMs: Map or limited. Placeholders.
 
 ## Americas (non-US/Canada)
-- **Brazil** (Enel, CEMIG): Map. Placeholders.
+- **Brazil** (Enel, CEMIG, Copel): Map / partial spatial (CEMIG WP-JSON, Copel JSON). Placeholders for others.
 - **Mexico** (CFE): Map. Placeholder.
 - **Argentina** (Edenor, Edesur): Map. Placeholders.
 - **Chile**: Map. Placeholder.
